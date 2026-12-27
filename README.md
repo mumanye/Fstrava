@@ -90,6 +90,7 @@ artifacts or the `apk-dist` branch, which also holds rendered screenshots
 of every screen and share card. All builds are signed with the committed
 sideload key (`app/sideload.keystore`) so they install over one another;
 use your own private key for a Play Store release.
+You can also start a build manually from **Actions → CI → Run workflow**.
 
 To publish a release APK, push a version tag such as `v1.3.0`. CI tests the
 app, builds the optimized release APK, and attaches it to a GitHub Release
