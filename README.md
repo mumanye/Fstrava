@@ -1,9 +1,8 @@
 # Ostrava
 
-A Strava-style activity tracker for **Android** (Kotlin + Jetpack Compose) and
-**iOS** (Swift + SwiftUI). Track runs, rides, walks and hikes with live GPS,
-then dig into splits, charts, personal records and weekly training analytics.
-Both apps share the same feature set and data formats (GPX, JSON backup).
+A Strava-style activity tracker for **Android** (Kotlin + Jetpack Compose).
+Track runs, rides, walks and hikes with live GPS, then dig into splits, charts,
+personal records and weekly training analytics.
 
 ## Features
 
@@ -77,25 +76,6 @@ app/src/main/java/com/ostrava/app/
 └── ui/            Compose screens: feed, record, detail, stats, profile
 ```
 
-## iOS app
-
-`ios/` contains the native SwiftUI variant (iOS 17+): CoreLocation tracking
-with auto-pause and background recording, MapKit route maps, SwiftData
-persistence, AVSpeech voice cues, CoreBluetooth heart-rate sensors, interval
-workouts, segments, Swift Charts analytics, GPX import/export, JSON
-backup/restore and a share-image renderer.
-
-```bash
-cd ios
-brew install xcodegen
-xcodegen generate      # produces Ostrava.xcodeproj
-open Ostrava.xcodeproj # set your signing team, then run on a device
-```
-
-Running on a physical iPhone requires signing with your Apple ID in Xcode
-(Signing & Capabilities → Team). CI builds the app for the iOS Simulator on
-every push and uploads it as the `ostrava-ios-simulator` artifact.
-
 ## Building (Android)
 
 Requires JDK 17+ and the Android SDK (compileSdk 35).
@@ -111,8 +91,9 @@ of every screen and share card. All builds are signed with the committed
 sideload key (`app/sideload.keystore`) so they install over one another;
 use your own private key for a Play Store release.
 
-The iOS app has not yet received the changes from Android 1.3 (crash-safe
-recording, tips and reminders, the redesign).
+To publish a release APK, push a version tag such as `v1.3.0`. CI tests the
+app, builds the optimized release APK, and attaches it to a GitHub Release
+with generated release notes.
 
 ## Permissions
 
