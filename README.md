@@ -9,8 +9,11 @@ personal records and weekly training analytics.
 **Recording**
 - Live GPS tracking for Run / Ride / Walk / Hike via a foreground service
   (keeps recording with the screen off, live stats in the notification)
-- Live map (OpenStreetMap via osmdroid — no API key required), distance,
+- Live map (OpenFreeMap via MapLibre Native — no API key required), distance,
   moving time, pace/speed and elevation gain
+- **Offline maps** — save a browsed map area for offline use, with downloads
+  capped at 3,000 tiles and 50 MB per area. Open the Map tab, pan and zoom to
+  an area, then choose **Download visible area**; manage saved areas there.
 - GPS accuracy indicator and noise filtering (accuracy gating, minimum
   displacement, elevation hysteresis)
 
@@ -63,7 +66,7 @@ personal records and weekly training analytics.
   the UI through a process-wide `TrackingStateHolder`
 - **Persistence**: Room (activities + GPS track points), DataStore preferences
   for settings
-- **Maps**: osmdroid (OpenStreetMap tiles)
+- **Maps**: MapLibre Native + OpenFreeMap vector tiles and offline regions
 - **DI**: lightweight manual container (`AppContainer`)
 
 ```
@@ -103,6 +106,10 @@ with generated release notes.
 | `ACCESS_FINE_LOCATION` | GPS track recording |
 | `FOREGROUND_SERVICE_LOCATION` | Keep recording with the app in background |
 | `POST_NOTIFICATIONS` | Live recording notification (Android 13+) |
-| `INTERNET` | OpenStreetMap tile downloads |
+| `INTERNET` | OpenFreeMap map tiles |
 
-Map data © OpenStreetMap contributors.
+Map data © OpenMapTiles · © OpenStreetMap contributors.
+
+Offline areas are user-started from the Map tab. OpenFreeMap allows up to
+3,000 tiles and 50 MB per download. Saved areas are stored in app data and are
+removed if you uninstall the app or clear its storage.

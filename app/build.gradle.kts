@@ -91,7 +91,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.play.services.location)
-    implementation(libs.osmdroid)
+    implementation(libs.maplibre.android)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.health.connect)
 

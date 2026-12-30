@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.osmdroid.config.Configuration
-import java.io.File
+import org.maplibre.android.MapLibre
 import java.time.ZonedDateTime
 
 class OstravaApp : Application() {
@@ -28,12 +27,8 @@ class OstravaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-
-        Configuration.getInstance().apply {
-            userAgentValue = packageName
-            osmdroidBasePath = File(cacheDir, "osmdroid")
-            osmdroidTileCache = File(cacheDir, "osmdroid/tiles")
-        }
+        MapLibre.getInstance(this)
+        container.offlineMapRepository.refresh()
 
         Notifications.createChannels(this)
 

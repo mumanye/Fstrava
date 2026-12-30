@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
@@ -59,6 +60,7 @@ import com.ostrava.app.ui.NavRequest
 import com.ostrava.app.ui.NavRequests
 import com.ostrava.app.ui.detail.ActivityDetailScreen
 import com.ostrava.app.ui.feed.FeedScreen
+import com.ostrava.app.ui.map.MapScreen
 import com.ostrava.app.ui.onboarding.OnboardingScreen
 import com.ostrava.app.ui.profile.ProfileScreen
 import com.ostrava.app.ui.record.RecordScreen
@@ -69,6 +71,7 @@ import com.ostrava.app.ui.theme.OstravaTheme
 
 object Routes {
     const val FEED = "feed"
+    const val MAP = "map"
     const val RECORD = "record"
     const val STATS = "stats"
     const val PROFILE = "profile"
@@ -88,6 +91,7 @@ private data class BottomNavItem(
 
 private val bottomNavItems = listOf(
     BottomNavItem(Routes.FEED, "Home", Icons.Filled.Home),
+    BottomNavItem(Routes.MAP, "Map", Icons.Filled.Map),
     BottomNavItem(Routes.RECORD, "Record", Icons.Filled.PlayArrow),
     BottomNavItem(Routes.STATS, "Stats", Icons.Filled.BarChart),
     BottomNavItem(Routes.PROFILE, "You", Icons.Filled.Person),
@@ -304,6 +308,9 @@ private fun OstravaNavHost(
                     }
                 },
             )
+        }
+        composable(Routes.MAP) {
+            MapScreen()
         }
         composable(Routes.RECORD) {
             RecordScreen(
