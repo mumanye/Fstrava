@@ -185,12 +185,16 @@ class OfflineMapRepository(context: Context) {
         region: OfflineRegion,
         name: String,
     ) = object : OfflineRegion.OfflineRegionStatusCallback {
-        override fun onStatus(status: OfflineRegionStatus) {
+        override fun onStatus(status: OfflineRegionStatus?) {
+            if (status == null) {
+                _message.value = "Couldn't read offline map status: status unavailable."
+                return
+            }
             updateRegion(regionInfo(region.id, name, status))
         }
 
-        override fun onError(error: String) {
-            _message.value = "Couldn't read offline map status: $error"
+        override fun onError(error: String?) {
+            _message.value = "Couldn't read offline map status: ${error ?: "unknown error"}"
         }
     }
 

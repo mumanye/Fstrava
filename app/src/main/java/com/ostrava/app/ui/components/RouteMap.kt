@@ -143,19 +143,20 @@ fun RouteMap(
     }
 
     AndroidView(
-        factory = { view ->
-            view.getMapAsync { map ->
-                map.moveCamera(
-                    CameraUpdateFactory.newCameraPosition(
-                        CameraPosition.Builder()
-                            .target(LatLng(0.0, 0.0))
-                            .zoom(16.0)
-                            .build(),
-                    ),
-                )
-                mapLibreMap = map
+        factory = {
+            mapView.apply {
+                getMapAsync { map ->
+                    map.moveCamera(
+                        CameraUpdateFactory.newCameraPosition(
+                            CameraPosition.Builder()
+                                .target(LatLng(0.0, 0.0))
+                                .zoom(16.0)
+                                .build(),
+                        ),
+                    )
+                    mapLibreMap = map
+                }
             }
-            view
         },
         modifier = modifier,
     )
