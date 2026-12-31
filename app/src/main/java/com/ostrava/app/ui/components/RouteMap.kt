@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -63,6 +64,8 @@ fun RouteMap(
     interactive: Boolean = true,
     initialCenter: LatLng? = null,
     initialZoom: Double = 16.0,
+    focusBounds: LatLngBounds? = null,
+    styleUrlOverride: String? = null,
     onMapReady: (MapLibreMap) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -70,7 +73,7 @@ fun RouteMap(
     val routeColor = MaterialTheme.colorScheme.primary.toArgb()
     val markerStrokeColor = MaterialTheme.colorScheme.surface.toArgb()
     val darkTheme = isSystemInDarkTheme()
-    val styleUrl = if (darkTheme) OPENFREEMAP_DARK_STYLE else OPENFREEMAP_LIGHT_STYLE
+    val styleUrl = styleUrlOverride ?: if (darkTheme) OPENFREEMAP_DARK_STYLE else OPENFREEMAP_LIGHT_STYLE
     val currentOnMapReady by rememberUpdatedState(onMapReady)
 
     val mapView = remember(context) {
@@ -169,7 +172,17 @@ fun RouteMap(
         }
     }
 
-    LaunchedEffect(mapLibreMap, style, points, currentFix, followLast, interactive, initialCenter, initialZoom) {
+    LaunchedEffect(
+        mapLibreMap,
+        style,
+        points,
+        currentFix,
+        followLast,
+        interactive,
+        initialCenter,
+        initialZoom,
+        focusBounds,
+    ) {
         val map = mapLibreMap ?: return@LaunchedEffect
         val loadedStyle = style ?: return@LaunchedEffect
 
@@ -209,7 +222,11 @@ fun RouteMap(
         markerSource?.setGeoJson(markerFeatureCollection(currentFix ?: points.lastOrNull()))
 
         val markerPoint = currentFix ?: points.lastOrNull()
-        if (followLast && markerPoint != null) {
+        if (focusBounds != null) {
+            mapView.doOnLayout {
+                map.animateCamera(CameraUpdateFactory.newLatLngBounds(focusBounds, 48), 0)
+            }
+        } else if (followLast && markerPoint != null) {
             val target = LatLng(markerPoint.latitude, markerPoint.longitude)
             if (lastFollowTarget != target) {
                 map.animateCamera(CameraUpdateFactory.newLatLng(target), 250)
@@ -219,7 +236,9 @@ fun RouteMap(
             val bounds = LatLngBounds.Builder().apply {
                 points.forEach { include(LatLng(it.latitude, it.longitude)) }
             }.build()
-            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 48), 0)
+            mapView.doOnLayout {
+                map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 48), 0)
+            }
             lastFittedPoints = points
         } else if (initialCenter != null && lastInitialCamera != (initialCenter to initialZoom)) {
             map.moveCamera(

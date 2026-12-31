@@ -69,7 +69,6 @@ fun MapScreen(modifier: Modifier = Modifier) {
     val savedMaps by offlineMaps.regions.collectAsStateWithLifecycle()
     val message by offlineMaps.message.collectAsStateWithLifecycle()
     val darkTheme = androidx.compose.foundation.isSystemInDarkTheme()
-    val styleUrl = if (darkTheme) OPENFREEMAP_DARK_STYLE else OPENFREEMAP_LIGHT_STYLE
 
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
     var hasLocationPermission by remember {
@@ -85,6 +84,8 @@ fun MapScreen(modifier: Modifier = Modifier) {
     var zoom by remember { mutableStateOf(2.5) }
     var currentFix by remember { mutableStateOf<TrackPoint?>(null) }
     var showSavedMaps by remember { mutableStateOf(false) }
+    var focusedMap by remember { mutableStateOf<OfflineMapRegion?>(null) }
+    val styleUrl = focusedMap?.styleUrl ?: if (darkTheme) OPENFREEMAP_DARK_STYLE else OPENFREEMAP_LIGHT_STYLE
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -94,6 +95,7 @@ fun MapScreen(modifier: Modifier = Modifier) {
                 results[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         if (hasLocationPermission) {
             locationRequest++
+            focusedMap = null
             offlineMaps.clearMessage()
         } else {
             offlineMaps.showMessage("Location permission denied. You can still pan and zoom the map.")
@@ -147,6 +149,8 @@ fun MapScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxSize(),
             initialCenter = center,
             initialZoom = zoom,
+            focusBounds = focusedMap?.bounds,
+            styleUrlOverride = focusedMap?.styleUrl,
             onMapReady = { mapLibreMap = it },
         )
 
@@ -215,6 +219,7 @@ fun MapScreen(modifier: Modifier = Modifier) {
         FloatingActionButton(
             onClick = {
                 if (hasLocationPermission) {
+                    focusedMap = null
                     locationRequest++
                 } else {
                     locationPermissionLauncher.launch(
@@ -253,6 +258,14 @@ fun MapScreen(modifier: Modifier = Modifier) {
         SavedMapsDialog(
             maps = savedMaps,
             onDelete = offlineMaps::delete,
+            onView = { map ->
+                if (map.bounds == null) {
+                    offlineMaps.showMessage("Couldn't read the saved bounds for ${map.name}.")
+                } else {
+                    focusedMap = map
+                    showSavedMaps = false
+                }
+            },
             onDismiss = { showSavedMaps = false },
         )
     }
@@ -262,6 +275,7 @@ fun MapScreen(modifier: Modifier = Modifier) {
 private fun SavedMapsDialog(
     maps: List<OfflineMapRegion>,
     onDelete: (Long) -> Unit,
+    onView: (OfflineMapRegion) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -290,6 +304,9 @@ private fun SavedMapsDialog(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                            TextButton(onClick = { onView(map) }) {
+                                Text("View")
+                            }
                             IconButton(onClick = { onDelete(map.id) }) {
                                 Icon(Icons.Filled.Delete, contentDescription = "Delete ${map.name}")
                             }
@@ -311,7 +328,11 @@ private fun OfflineMapRegion.statusDescription(): String = when {
 }
 
 private fun formatMegabytes(bytes: Long): String =
-    String.format(Locale.getDefault(), "%.1f MB", bytes / 1_000_000f)
+    when {
+        bytes < 1_000L -> "$bytes B"
+        bytes < 1_000_000L -> String.format(Locale.getDefault(), "%.0f kB", bytes / 1_000f)
+        else -> String.format(Locale.getDefault(), "%.1f MB", bytes / 1_000_000f)
+    }
 
 private fun android.location.Location.asTrackPoint() = TrackPoint(
     latitude = latitude,

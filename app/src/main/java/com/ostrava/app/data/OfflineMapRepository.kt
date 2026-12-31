@@ -17,6 +17,8 @@ import java.util.Locale
 data class OfflineMapRegion(
     val id: Long,
     val name: String,
+    val bounds: LatLngBounds? = null,
+    val styleUrl: String? = null,
     val completedTileCount: Long = 0,
     val completedBytes: Long = 0,
     val progress: Float? = null,
@@ -60,7 +62,7 @@ class OfflineMapRepository(context: Context) {
                     val name = regionName(region)
                     regionHandles[region.id] = region
                     observe(region, name)
-                    OfflineMapRegion(region.id, name)
+                    regionInfo(region, name, null)
                 }
                 loadedRegions.forEach { region ->
                     region.getStatus(statusCallback(region, regionName(region)))
@@ -162,7 +164,7 @@ class OfflineMapRepository(context: Context) {
                     return
                 }
 
-                updateRegion(regionInfo(region.id, name, status))
+                updateRegion(regionInfo(region, name, status))
                 if (status.isComplete) {
                     region.setDownloadState(OfflineRegion.STATE_INACTIVE)
                     region.setObserver(null)
@@ -190,7 +192,7 @@ class OfflineMapRepository(context: Context) {
                 _message.value = "Couldn't read offline map status: status unavailable."
                 return
             }
-            updateRegion(regionInfo(region.id, name, status))
+            updateRegion(regionInfo(region, name, status))
         }
 
         override fun onError(error: String?) {
@@ -198,9 +200,14 @@ class OfflineMapRepository(context: Context) {
         }
     }
 
-    private fun regionInfo(id: Long, name: String, status: OfflineRegionStatus): OfflineMapRegion {
+    private fun regionInfo(
+        region: OfflineRegion,
+        name: String,
+        status: OfflineRegionStatus?,
+    ): OfflineMapRegion {
+        val tileDefinition = region.definition as? OfflineTilePyramidRegionDefinition
         val progress = if (
-            status.isRequiredResourceCountPrecise &&
+            status?.isRequiredResourceCountPrecise == true &&
             status.requiredResourceCount > 0
         ) {
             (status.completedResourceCount.toFloat() / status.requiredResourceCount).coerceIn(0f, 1f)
@@ -208,13 +215,17 @@ class OfflineMapRepository(context: Context) {
             null
         }
         return OfflineMapRegion(
-            id = id,
+            id = region.id,
             name = name,
-            completedTileCount = status.completedTileCount,
-            completedBytes = status.completedResourceSize,
+            bounds = tileDefinition?.bounds,
+            styleUrl = tileDefinition?.styleURL,
+            completedTileCount = status?.completedTileCount ?: 0,
+            completedBytes = status?.completedResourceSize ?: 0,
             progress = progress,
-            isComplete = status.isComplete,
-            isDownloading = status.downloadState == OfflineRegion.STATE_ACTIVE && !status.isComplete,
+            isComplete = status?.isComplete == true,
+            isDownloading = status?.let {
+                it.downloadState == OfflineRegion.STATE_ACTIVE && !it.isComplete
+            } == true,
         )
     }
 

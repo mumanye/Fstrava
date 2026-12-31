@@ -13,7 +13,8 @@ personal records and weekly training analytics.
   moving time, pace/speed and elevation gain
 - **Offline maps** — save a browsed map area for offline use, with downloads
   capped at 3,000 tiles and 50 MB per area. Open the Map tab, pan and zoom to
-  an area, then choose **Download visible area**; manage saved areas there.
+  an area, then choose **Download visible area**. Choose **Saved maps** and
+  **View** to return to a downloaded area and its saved map style.
 - GPS accuracy indicator and noise filtering (accuracy gating, minimum
   displacement, elevation hysteresis)
 
